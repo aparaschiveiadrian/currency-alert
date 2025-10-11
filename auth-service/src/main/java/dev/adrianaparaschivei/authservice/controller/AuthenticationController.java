@@ -3,6 +3,7 @@ package dev.adrianaparaschivei.authservice.controller;
 import dev.adrianaparaschivei.authservice.model.dto.AuthenticationResponseDto;
 import dev.adrianaparaschivei.authservice.model.dto.LoginRequestDto;
 import dev.adrianaparaschivei.authservice.model.dto.RegisterRequestDto;
+import dev.adrianaparaschivei.authservice.service.AuthenticationService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -15,13 +16,15 @@ import org.springframework.web.bind.annotation.RestController;
 @RequiredArgsConstructor
 public class AuthenticationController {
 
+  private final AuthenticationService authenticationService;
+
   @PostMapping
   public ResponseEntity<AuthenticationResponseDto> register(@RequestBody RegisterRequestDto request) {
-    return null;
+    return ResponseEntity.ok(authenticationService.register(request));
   }
 
   @PostMapping
   public ResponseEntity<AuthenticationResponseDto> login(@RequestBody LoginRequestDto request) {
-    return null;
+    return ResponseEntity.ok(authenticationService.login(request));
   }
 }
