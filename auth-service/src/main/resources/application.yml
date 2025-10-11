@@ -11,14 +11,16 @@ spring:
     properties:
       hibernate:
         format_sql: true
-    database: postgres
+    database: POSTGRESQL
     database-platform: org.hibernate.dialect.PostgreSQLDialect
+    hibernate:
+      ddl-auto: none
 
 server:
   port: ${SERVER_PORT:8081}
   shutdown: graceful
 
 jwt:
-  secret-key: ${JWT_SECRET_KEY:VsSyd3ATOYBl1QArdJlrNOCVeqkO5KSt}
+  secret-key: ${JWT_SECRET_KEY:404E635266556A586E3272357538782F413F4428472B4B6250645367566B5970}
   expiration-time: ${JWT_EXPIRATION_TIME:86400000}  # 24 hours in milliseconds
   refresh-expiration-time: ${JWT_REFRESH_EXPIRATION_TIME:604800000}  # 7 days in milliseconds
