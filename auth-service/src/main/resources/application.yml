@@ -1,0 +1,12 @@
+spring:
+  application:
+    name: auth-service
+    datasource:
+      url: ${DATABASE_URL:jdbc:postgresql://localhost:15432/currency-db}
+      username: ${DATABASE_USERNAME:postgres}
+      password: ${DATABASE_PASSWORD:password}
+      driver-class-name: org.postgresql.Driver
+
+  server:
+    port: ${SERVER_PORT:8081}
+    shutdown: graceful
