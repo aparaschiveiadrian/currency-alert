@@ -8,7 +8,7 @@ import dev.adrianaparaschivei.authservice.model.entity.User;
 import dev.adrianaparaschivei.authservice.model.enums.Role;
 import dev.adrianaparaschivei.authservice.repository.UserRepository;
 import dev.adrianaparaschivei.authservice.service.AuthenticationService;
-import dev.adrianaparaschivei.authservice.service.JwtService;
+import dev.adrianaparaschivei.jwtsecurity.service.JwtService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.security.authentication.AuthenticationManager;
