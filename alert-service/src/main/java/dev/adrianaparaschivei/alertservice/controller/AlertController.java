@@ -2,6 +2,7 @@ package dev.adrianaparaschivei.alertservice.controller;
 
 import dev.adrianaparaschivei.alertservice.model.dto.AlertResponseDto;
 import dev.adrianaparaschivei.alertservice.model.dto.CreateAlertRequestDto;
+import dev.adrianaparaschivei.alertservice.model.dto.PagedAlertsResponseDto;
 import dev.adrianaparaschivei.alertservice.service.AlertService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -33,6 +34,15 @@ public class AlertController {
   @GetMapping("/{id}")
   public ResponseEntity<AlertResponseDto> getAlertById(@PathVariable UUID id) {
     AlertResponseDto response = alertService.getAlertById(id);
+    return ResponseEntity.ok(response);
+  }
+
+  @GetMapping
+  public ResponseEntity<PagedAlertsResponseDto> getMyAlerts(
+          @RequestParam(defaultValue = "0") int page,
+          @RequestParam(defaultValue = "10") int size
+  ) {
+    PagedAlertsResponseDto response = alertService.getMyAlerts(page, size);
     return ResponseEntity.ok(response);
   }
 }

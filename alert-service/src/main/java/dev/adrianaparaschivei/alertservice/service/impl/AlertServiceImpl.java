@@ -3,6 +3,7 @@ package dev.adrianaparaschivei.alertservice.service.impl;
 import dev.adrianaparaschivei.alertservice.exception.*;
 import dev.adrianaparaschivei.alertservice.model.dto.AlertResponseDto;
 import dev.adrianaparaschivei.alertservice.model.dto.CreateAlertRequestDto;
+import dev.adrianaparaschivei.alertservice.model.dto.PagedAlertsResponseDto;
 import dev.adrianaparaschivei.alertservice.model.entity.Alert;
 import dev.adrianaparaschivei.alertservice.model.entity.CryptoAsset;
 import dev.adrianaparaschivei.alertservice.model.entity.User;
@@ -15,8 +16,13 @@ import jakarta.persistence.EntityManager;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 
+import java.util.List;
 import java.util.UUID;
 
 @Service
@@ -44,7 +50,7 @@ public class AlertServiceImpl implements AlertService {
     // Create and save alert
     Alert alert = buildAlert(user.getId(), request);
     Alert savedAlert = alertRepository.save(alert);
-  //get created at and updated at for hibernate
+    //get created at and updated at for hibernate
     entityManager.flush();
     entityManager.refresh(savedAlert);
 
@@ -104,6 +110,43 @@ public class AlertServiceImpl implements AlertService {
     log.info("Alert {} fetched successfully by user: {}", alertId, userEmail);
 
     return mapToResponseDto(alert, user, asset);
+  }
+
+  @Override
+  @Transactional
+  public PagedAlertsResponseDto getMyAlerts(int page, int size) {
+    String userEmail = getCurrentUserEmail();
+    log.info("Fetching alerts for user: {} (page: {}, size: {})", userEmail, page, size);
+
+    // Get user
+    User user = findUserByEmail(userEmail);
+
+    // Create pageable
+    Pageable pageable = PageRequest.of(page, size, Sort.by(Sort.Direction.DESC, "createdAt"));
+
+    // Get paginated alerts
+    Page<Alert> alertPage = alertRepository.findByUserId(user.getId(), pageable);
+
+    // Map to DTOs
+    List<AlertResponseDto> alertDtos = alertPage.getContent().stream()
+            .map(alert -> {
+              CryptoAsset asset = findCryptoAssetById(alert.getAssetId());
+              return mapToResponseDto(alert, user, asset);
+            })
+            .toList();
+
+    log.info("Found {} alerts for user: {} (total: {})",
+            alertDtos.size(), userEmail, alertPage.getTotalElements());
+
+    return new PagedAlertsResponseDto(
+            alertDtos,
+            alertPage.getNumber(),
+            alertPage.getTotalPages(),
+            alertPage.getTotalElements(),
+            alertPage.getSize(),
+            alertPage.hasNext(),
+            alertPage.hasPrevious()
+    );
   }
 
   private String getCurrentUserEmail() {
