@@ -17,7 +17,7 @@ VALUES
     ('DOGE', 'Dogecoin', 0.085),
     ('ADA', 'Cardano', 0.58),
     ('TRX', 'TRON', 0.13),
-
+    
     -- 11-20
     ('AVAX', 'Avalanche', 36.80),
     ('SHIB', 'Shiba Inu', 0.00001025),
@@ -29,7 +29,7 @@ VALUES
     ('BCH', 'Bitcoin Cash', 245.30),
     ('UNI', 'Uniswap', 6.85),
     ('ATOM', 'Cosmos', 10.20),
-
+    
     -- 21-30
     ('XLM', 'Stellar', 0.12),
     ('XMR', 'Monero', 158.60),
@@ -41,7 +41,7 @@ VALUES
     ('VET', 'VeChain', 0.032),
     ('ARB', 'Arbitrum', 1.15),
     ('ALGO', 'Algorand', 0.18),
-
+    
     -- 31-40
     ('OP', 'Optimism', 2.45),
     ('MKR', 'Maker', 2650.00),
@@ -53,7 +53,7 @@ VALUES
     ('RUNE', 'THORChain', 5.20),
     ('IMX', 'Immutable', 1.68),
     ('SNX', 'Synthetix', 2.85),
-
+    
     -- 41-50
     ('QNT', 'Quant', 118.40),
     ('FTM', 'Fantom', 0.52),

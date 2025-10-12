@@ -32,7 +32,7 @@ public class Alert {
   private BigDecimal targetRate;
 
   @Enumerated(EnumType.STRING)
-  @Column(name = "direction", nullable = false, columnDefinition = "direction_type")
+  @Column(name = "direction", nullable = false)
   private DirectionEnum direction;
 
   @Column(name = "active", nullable = false)

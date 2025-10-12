@@ -25,7 +25,7 @@ public class SecurityConfiguration {
     http
             .csrf(AbstractHttpConfigurer::disable)
             .authorizeHttpRequests(auth -> auth
-                    .anyRequest().authenticated()  // All requests require JWT
+                    .requestMatchers("api/v1/alerts/**").authenticated()  // All requests require JWT
             )
             .sessionManagement(session -> session
                     .sessionCreationPolicy(SessionCreationPolicy.STATELESS)

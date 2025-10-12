@@ -1,5 +1,5 @@
 -- ============================================================================
--- Migration: V2__DDL_Create_Crypto_Asset_Table
+-- Migration: V2__DDL_Create_Crypto_Assets_Table
 -- Description: Creates the crypto_assets table for cryptocurrency information
 -- Domain: Rate Service
 -- ============================================================================
@@ -11,7 +11,7 @@ CREATE TABLE IF NOT EXISTS crypto_assets
     code       VARCHAR(15)  NOT NULL,             -- ex. BTC, ETH, SOL
     name       VARCHAR(100) NOT NULL,             -- Bitcoin, Ethereum, Solana
     price_usd  NUMERIC(20, 8) NOT NULL DEFAULT 0, -- Current price in USD
-    updated_at TIMESTAMPTZ  NOT NULL DEFAULT now(),
+    updated_at TIMESTAMP  NOT NULL DEFAULT now(),
     CONSTRAINT uk_crypto_assets_code UNIQUE (code),
     CONSTRAINT uk_crypto_assets_name UNIQUE (name),
     CONSTRAINT chk_crypto_assets_price_usd CHECK (price_usd >= 0)

@@ -13,6 +13,7 @@ import dev.adrianaparaschivei.alertservice.repository.CryptoAssetRepository;
 import dev.adrianaparaschivei.alertservice.repository.UserRepository;
 import dev.adrianaparaschivei.alertservice.service.AlertService;
 import dev.adrianaparaschivei.jwtsecurity.util.SecurityUtils;
+import jakarta.persistence.EntityManager;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -28,6 +29,7 @@ public class AlertServiceImpl implements AlertService {
   private final AlertRepository alertRepository;
   private final UserRepository userRepository;
   private final CryptoAssetRepository cryptoAssetRepository;
+  private final EntityManager entityManager;
 
   @Override
   @Transactional
@@ -44,6 +46,9 @@ public class AlertServiceImpl implements AlertService {
     // Create and save alert
     Alert alert = buildAlert(user.getId(), request);
     Alert savedAlert = alertRepository.save(alert);
+  //get created at and updated at for hibernate
+    entityManager.flush();
+    entityManager.refresh(savedAlert);
 
     log.info("Alert created successfully with ID: {} for user: {}", savedAlert.getId(), userEmail);
 
