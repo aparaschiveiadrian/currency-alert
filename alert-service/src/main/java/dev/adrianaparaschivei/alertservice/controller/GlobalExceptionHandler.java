@@ -18,6 +18,30 @@ import java.util.Map;
 @Slf4j
 public class GlobalExceptionHandler {
 
+  @ExceptionHandler(UnauthorizedAccessException.class)
+  public ResponseEntity<ErrorResponse> handleUnauthorizedAccessException(UnauthorizedAccessException ex) {
+    log.error("Unauthorized access: {}", ex.getMessage());
+    ErrorResponse errorResponse = ErrorResponse.builder()
+            .timestamp(LocalDateTime.now())
+            .status(HttpStatus.FORBIDDEN.value())
+            .error("Forbidden")
+            .message(ex.getMessage())
+            .build();
+    return ResponseEntity.status(HttpStatus.FORBIDDEN).body(errorResponse);
+  }
+
+  @ExceptionHandler(AlertNotFoundException.class)
+  public ResponseEntity<ErrorResponse> handleAlertNotFoundException(AlertNotFoundException ex) {
+    log.error("Alert not found: {}", ex.getMessage());
+    ErrorResponse errorResponse = ErrorResponse.builder()
+            .timestamp(LocalDateTime.now())
+            .status(HttpStatus.NOT_FOUND.value())
+            .error("Not Found")
+            .message(ex.getMessage())
+            .build();
+    return ResponseEntity.status(HttpStatus.NOT_FOUND).body(errorResponse);
+  }
+
   @ExceptionHandler(UserUnauthenticatedException.class)
   public ResponseEntity<ErrorResponse> handleUserUnauthenticatedException(UserUnauthenticatedException ex) {
     log.error("User unauthenticated: {}", ex.getMessage());

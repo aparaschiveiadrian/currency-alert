@@ -1,8 +1,6 @@
 package dev.adrianaparaschivei.alertservice.service.impl;
 
-import dev.adrianaparaschivei.alertservice.exception.CryptoAssetNotFoundException;
-import dev.adrianaparaschivei.alertservice.exception.UserNotFoundException;
-import dev.adrianaparaschivei.alertservice.exception.UserUnauthenticatedException;
+import dev.adrianaparaschivei.alertservice.exception.*;
 import dev.adrianaparaschivei.alertservice.model.dto.AlertResponseDto;
 import dev.adrianaparaschivei.alertservice.model.dto.CreateAlertRequestDto;
 import dev.adrianaparaschivei.alertservice.model.entity.Alert;
@@ -53,6 +51,31 @@ public class AlertServiceImpl implements AlertService {
     log.info("Alert created successfully with ID: {} for user: {}", savedAlert.getId(), userEmail);
 
     return mapToResponseDto(savedAlert, user, asset);
+  }
+
+  @Override
+  @Transactional
+  public void deleteAlert(UUID alertId) {
+    String userEmail = getCurrentUserEmail();
+    log.info("Deleting alert with ID: {} for user: {}", alertId, userEmail);
+
+    // Get user
+    User user = findUserByEmail(userEmail);
+
+    // Find alert
+    Alert alert = alertRepository.findById(alertId)
+            .orElseThrow(() -> new AlertNotFoundException("Alert not found: " + alertId));
+
+    // Verify ownership (user can only delete their own alerts)
+    if (!alert.getUserId().equals(user.getId())) {
+      log.warn("User {} attempted to delete alert {} owned by user {}",
+              userEmail, alertId, alert.getUserId());
+      throw new UnauthorizedAccessException("You are not authorized to delete this alert");
+    }
+
+    // Delete alert
+    alertRepository.delete(alert);
+    log.info("Alert {} deleted successfully by user: {}", alertId, userEmail);
   }
 
   private String getCurrentUserEmail() {
