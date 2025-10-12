@@ -1,5 +1,8 @@
 package dev.adrianaparaschivei.alertservice.service;
 
-public interface AlertService {
+import dev.adrianaparaschivei.alertservice.model.dto.AlertResponseDto;
+import dev.adrianaparaschivei.alertservice.model.dto.CreateAlertRequestDto;
 
+public interface AlertService {
+  AlertResponseDto createAlert(CreateAlertRequestDto request);
 }
