@@ -1,5 +1,8 @@
 package dev.adrianaparaschivei.alertservice.service.impl;
 
+import dev.adrianaparaschivei.alertservice.exception.CryptoAssetNotFoundException;
+import dev.adrianaparaschivei.alertservice.exception.UserNotFoundException;
+import dev.adrianaparaschivei.alertservice.exception.UserUnauthenticatedException;
 import dev.adrianaparaschivei.alertservice.model.dto.AlertResponseDto;
 import dev.adrianaparaschivei.alertservice.model.dto.CreateAlertRequestDto;
 import dev.adrianaparaschivei.alertservice.model.entity.Alert;
@@ -49,17 +52,17 @@ public class AlertServiceImpl implements AlertService {
 
   private String getCurrentUserEmail() {
     return SecurityUtils.getCurrentUsername()
-            .orElseThrow(() -> new RuntimeException("User not authenticated"));
+            .orElseThrow(() -> new UserUnauthenticatedException("User not authenticated"));
   }
 
   private User findUserByEmail(String email) {
     return userRepository.findByEmail(email)
-            .orElseThrow(() -> new RuntimeException("User not found: " + email));
+            .orElseThrow(() -> new UserNotFoundException("User not found: " + email));
   }
 
   private CryptoAsset findCryptoAssetById(UUID assetId) {
     return cryptoAssetRepository.findById(assetId)
-            .orElseThrow(() -> new RuntimeException("Crypto asset not found: " + assetId));
+            .orElseThrow(() -> new CryptoAssetNotFoundException("Crypto asset not found: " + assetId));
   }
 
   private Alert buildAlert(UUID userId, CreateAlertRequestDto request) {
