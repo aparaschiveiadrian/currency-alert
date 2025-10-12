@@ -70,6 +70,11 @@ public class User implements UserDetails {
   }
 
   @Override
+  public String getUsername() {
+    return email;  // Use email as username for JWT
+  }
+
+  @Override
   public boolean isEnabled() {
     return true;
   }

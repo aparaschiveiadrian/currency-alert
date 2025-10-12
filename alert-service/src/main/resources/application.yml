@@ -1,0 +1,25 @@
+spring:
+  application:
+    name: alert-service
+  datasource:
+    url: ${DATABASE_URL:jdbc:postgresql://localhost:15432/currency-db}
+    username: ${DATABASE_USERNAME:postgres}
+    password: ${DATABASE_PASSWORD:password}
+    driver-class-name: org.postgresql.Driver
+  jpa:
+    show-sql: true
+    properties:
+      hibernate:
+        format_sql: true
+    database: POSTGRESQL
+    database-platform: org.hibernate.dialect.PostgreSQLDialect
+    hibernate:
+      ddl-auto: none
+server:
+  port: ${SERVER_PORT:8082}
+  shutdown: graceful
+
+jwt:
+  secret-key: ${JWT_SECRET_KEY:404E635266556A586E3272357538782F413F4428472B4B6250645367566B5970}
+  expiration-time: ${JWT_EXPIRATION_TIME:86400000}  # 24 hours in milliseconds
+  refresh-expiration-time: ${JWT_REFRESH_EXPIRATION_TIME:604800000}  # 7 days in milliseconds
