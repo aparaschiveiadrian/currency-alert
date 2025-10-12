@@ -1,0 +1,227 @@
+version: '3.8'
+
+# ============================================================================
+# Shared configuration using YAML anchors
+# ============================================================================
+
+x-jwt-config: &jwt-config
+  JWT_SECRET_KEY: ${JWT_SECRET_KEY:-404E635266556A586E3272357538782F413F4428472B4B6250645367566B5970}
+  JWT_EXPIRATION_TIME: ${JWT_EXPIRATION_TIME:-86400000}
+  JWT_REFRESH_EXPIRATION_TIME: ${JWT_REFRESH_EXPIRATION_TIME:-604800000}
+
+x-database-config: &database-config
+  DATABASE_URL: jdbc:postgresql://postgres:5432/currency-db
+  DATABASE_USERNAME: ${DATABASE_USERNAME:-postgres}
+  DATABASE_PASSWORD: ${DATABASE_PASSWORD:-password}
+
+services:
+  # ============================================================================
+  # PostgreSQL Database
+  # ============================================================================
+  postgres:
+    image: postgres:16-alpine
+    container_name: currency-db
+    environment:
+      POSTGRES_DB: currency-db
+      POSTGRES_USER: ${DATABASE_USERNAME:-postgres}
+      POSTGRES_PASSWORD: ${DATABASE_PASSWORD:-password}
+    ports:
+      - "${DATABASE_PORT:-15432}:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - currency-network
+    restart: unless-stopped
+
+  # ============================================================================
+  # Redis Cache
+  # ============================================================================
+  redis:
+    image: redis:7-alpine
+    container_name: currency-redis
+    ports:
+      - "${REDIS_PORT:-6379}:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+    networks:
+      - currency-network
+    restart: unless-stopped
+
+  # ============================================================================
+  # RabbitMQ Message Broker
+  # ============================================================================
+  rabbitmq:
+    image: rabbitmq:3-management-alpine
+    container_name: currency-rabbitmq
+    environment:
+      RABBITMQ_DEFAULT_USER: ${RABBITMQ_USER:-guest}
+      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_PASSWORD:-guest}
+    ports:
+      - "${RABBITMQ_PORT:-5672}:5672"
+      - "${RABBITMQ_MANAGEMENT_PORT:-15672}:15672"
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - currency-network
+    restart: unless-stopped
+
+  # ============================================================================
+  # Database Migrations (runs first, then exits)
+  # ============================================================================
+  database-migrations:
+    build:
+      context: ../../database-migrations
+      dockerfile: Dockerfile
+    container_name: database-migrations
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      <<: *database-config
+    networks:
+      - currency-network
+    restart: on-failure
+
+  # ============================================================================
+  # Auth Service
+  # ============================================================================
+  auth-service:
+    build:
+      context: ../../auth-service
+      dockerfile: Dockerfile
+    container_name: auth-service
+    depends_on:
+      database-migrations:
+        condition: service_completed_successfully
+      postgres:
+        condition: service_healthy
+    environment:
+      <<: *database-config
+      <<: *jwt-config
+      SERVER_PORT: 8081
+    ports:
+      - "8081:8081"
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8081/actuator/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+    networks:
+      - currency-network
+    restart: unless-stopped
+
+  # ============================================================================
+  # Alert Service
+  # ============================================================================
+  alert-service:
+    build:
+      context: ../../alert-service
+      dockerfile: Dockerfile
+    container_name: alert-service
+    depends_on:
+      database-migrations:
+        condition: service_completed_successfully
+      postgres:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+    environment:
+      <<: *database-config
+      <<: *jwt-config
+      SERVER_PORT: 8082
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
+      RABBITMQ_HOST: rabbitmq
+      RABBITMQ_PORT: 5672
+      RABBITMQ_USERNAME: ${RABBITMQ_USER:-guest}
+      RABBITMQ_PASSWORD: ${RABBITMQ_PASSWORD:-guest}
+    ports:
+      - "8082:8082"
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8082/actuator/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+    networks:
+      - currency-network
+    restart: unless-stopped
+
+  # ============================================================================
+  # Rate Service
+  # ============================================================================
+  rate-service:
+    build:
+      context: ../../rate-service
+      dockerfile: Dockerfile
+    container_name: rate-service
+    depends_on:
+      database-migrations:
+        condition: service_completed_successfully
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    environment:
+      <<: *database-config
+      <<: *jwt-config
+      SERVER_PORT: 8083
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
+      CRYPTO_API_URL: ${CRYPTO_API_URL:-https://api.coingecko.com/api/v3}
+    ports:
+      - "8083:8083"
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8083/actuator/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+    networks:
+      - currency-network
+    restart: unless-stopped
+
+  # ============================================================================
+  # API Gateway (optional - for future)
+  # ============================================================================
+  # api-gateway:
+  #   build:
+  #     context: ../../api-gateway
+  #     dockerfile: Dockerfile
+  #   container_name: api-gateway
+  #   depends_on:
+  #     - auth-service
+  #     - alert-service
+  #     - rate-service
+  #   environment:
+  #     <<: *jwt-config
+  #     SERVER_PORT: 8080
+  #     AUTH_SERVICE_URL: http://auth-service:8081
+  #     ALERT_SERVICE_URL: http://alert-service:8082
+  #     RATE_SERVICE_URL: http://rate-service:8083
+  #   ports:
+  #     - "8080:8080"
+  #   networks:
+  #     - currency-network
+  #   restart: unless-stopped
+
+volumes:
+  postgres_data:
+    driver: local
+
+networks:
+  currency-network:
+    driver: bridge
+
