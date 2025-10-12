@@ -4,7 +4,7 @@
 -- Domain: Rate Service
 -- ============================================================================
 
-INSERT INTO crypto_asset (code, name, price_usd)
+INSERT INTO crypto_assets (code, name, price_usd)
 VALUES
     -- Top 10
     ('BTC', 'Bitcoin', 43250.00),
@@ -68,5 +68,5 @@ VALUES
 ON CONFLICT (code) DO NOTHING;
 
 -- Add comment
-COMMENT ON TABLE crypto_asset IS 'Cryptocurrency assets tracked by the system - seeded with 50 most popular cryptocurrencies';
+COMMENT ON TABLE crypto_assets IS 'Cryptocurrency assets tracked by the system - seeded with 50 most popular cryptocurrencies';
 
