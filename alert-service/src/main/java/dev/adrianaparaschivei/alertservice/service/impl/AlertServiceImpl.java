@@ -4,6 +4,7 @@ import dev.adrianaparaschivei.alertservice.exception.*;
 import dev.adrianaparaschivei.alertservice.model.dto.AlertResponseDto;
 import dev.adrianaparaschivei.alertservice.model.dto.CreateAlertRequestDto;
 import dev.adrianaparaschivei.alertservice.model.dto.PagedAlertsResponseDto;
+import dev.adrianaparaschivei.alertservice.model.dto.UpdateAlertRequestDto;
 import dev.adrianaparaschivei.alertservice.model.entity.Alert;
 import dev.adrianaparaschivei.alertservice.model.entity.CryptoAsset;
 import dev.adrianaparaschivei.alertservice.model.entity.User;
@@ -147,6 +148,48 @@ public class AlertServiceImpl implements AlertService {
             alertPage.hasNext(),
             alertPage.hasPrevious()
     );
+  }
+
+  @Override
+  @Transactional
+  public AlertResponseDto updateAlert(UUID alertId, UpdateAlertRequestDto request) {
+    String userEmail = getCurrentUserEmail();
+    log.info("Updating alert with ID: {} for user: {}", alertId, userEmail);
+
+    // Get user
+    User user = findUserByEmail(userEmail);
+
+    // Find alert
+    Alert alert = alertRepository.findById(alertId)
+            .orElseThrow(() -> new AlertNotFoundException("Alert not found: " + alertId));
+
+    // Verify ownership
+    if (!alert.getUserId().equals(user.getId())) {
+      log.warn("User {} attempted to update alert {} owned by user {}",
+              userEmail, alertId, alert.getUserId());
+      throw new UnauthorizedAccessException("You are not authorized to update this alert");
+    }
+
+    // Verify alert is active
+    if (!alert.getActive()) {
+      throw new AlertInactiveException("Cannot update inactive alert. Alert ID: " + alertId);
+    }
+
+    // Update fields
+    alert.setTargetRate(request.targetRate());
+    alert.setDirection(request.direction());
+
+    // Save and refresh
+    Alert updatedAlert = alertRepository.save(alert);
+    entityManager.flush();
+    entityManager.refresh(updatedAlert);
+
+    // Get crypto asset info
+    CryptoAsset asset = findCryptoAssetById(updatedAlert.getAssetId());
+
+    log.info("Alert {} updated successfully by user: {}", alertId, userEmail);
+
+    return mapToResponseDto(updatedAlert, user, asset);
   }
 
   private String getCurrentUserEmail() {

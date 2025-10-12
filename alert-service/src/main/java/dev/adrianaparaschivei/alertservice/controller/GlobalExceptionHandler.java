@@ -18,6 +18,18 @@ import java.util.Map;
 @Slf4j
 public class GlobalExceptionHandler {
 
+  @ExceptionHandler(AlertInactiveException.class)
+  public ResponseEntity<ErrorResponse> handleAlertInactiveException(AlertInactiveException ex) {
+    log.error("Alert inactive: {}", ex.getMessage());
+    ErrorResponse errorResponse = ErrorResponse.builder()
+            .timestamp(LocalDateTime.now())
+            .status(HttpStatus.BAD_REQUEST.value())
+            .error("Bad Request")
+            .message(ex.getMessage())
+            .build();
+    return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(errorResponse);
+  }
+
   @ExceptionHandler(UnauthorizedAccessException.class)
   public ResponseEntity<ErrorResponse> handleUnauthorizedAccessException(UnauthorizedAccessException ex) {
     log.error("Unauthorized access: {}", ex.getMessage());
