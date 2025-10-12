@@ -29,4 +29,10 @@ public class AlertController {
     alertService.deleteAlert(id);
     return ResponseEntity.noContent().build();
   }
+
+  @GetMapping("/{id}")
+  public ResponseEntity<AlertResponseDto> getAlertById(@PathVariable UUID id) {
+    AlertResponseDto response = alertService.getAlertById(id);
+    return ResponseEntity.ok(response);
+  }
 }

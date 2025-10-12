@@ -7,5 +7,6 @@ import java.util.UUID;
 
 public interface AlertService {
   AlertResponseDto createAlert(CreateAlertRequestDto request);
+  AlertResponseDto getAlertById(UUID alertId);
   void deleteAlert(UUID alertId);
 }

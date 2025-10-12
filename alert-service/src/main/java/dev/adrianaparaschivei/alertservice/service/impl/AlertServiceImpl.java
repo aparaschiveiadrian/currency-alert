@@ -78,6 +78,34 @@ public class AlertServiceImpl implements AlertService {
     log.info("Alert {} deleted successfully by user: {}", alertId, userEmail);
   }
 
+  @Override
+  @Transactional
+  public AlertResponseDto getAlertById(UUID alertId) {
+    String userEmail = getCurrentUserEmail();
+    log.info("Fetching alert with ID: {} for user: {}", alertId, userEmail);
+
+    // Get user
+    User user = findUserByEmail(userEmail);
+
+    // Find alert
+    Alert alert = alertRepository.findById(alertId)
+            .orElseThrow(() -> new AlertNotFoundException("Alert not found: " + alertId));
+
+    // Verify ownership (user can only view their own alerts)
+    if (!alert.getUserId().equals(user.getId())) {
+      log.warn("User {} attempted to access alert {} owned by user {}",
+              userEmail, alertId, alert.getUserId());
+      throw new UnauthorizedAccessException("You are not authorized to view this alert");
+    }
+
+    // Get crypto asset info
+    CryptoAsset asset = findCryptoAssetById(alert.getAssetId());
+
+    log.info("Alert {} fetched successfully by user: {}", alertId, userEmail);
+
+    return mapToResponseDto(alert, user, asset);
+  }
+
   private String getCurrentUserEmail() {
     return SecurityUtils.getCurrentUsername()
             .orElseThrow(() -> new UserUnauthenticatedException("User not authenticated"));
