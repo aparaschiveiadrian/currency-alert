@@ -1,8 +1,8 @@
 name: 'currency-alert'
 services:
-  currency-db:
+  postgres:
     image: postgres:16-alpine
-    container_name: currency-db
+    container_name: currency-postgres
     environment:
       POSTGRES_USER: ${DATABASE_USERNAME}
       POSTGRES_PASSWORD: ${DATABASE_PASSWORD}
@@ -14,6 +14,8 @@ services:
       interval: 10s
       timeout: 5s
       retries: 5
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
     networks:
       - currency-network
     restart: unless-stopped
@@ -24,4 +26,5 @@ volumes:
 
 networks:
   currency-network:
+    name: currency-network
     driver: bridge
