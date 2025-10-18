@@ -1,4 +1,4 @@
-package dev.adrianaparaschivei.rateservice.main.config;
+package dev.adrianaparaschivei.rateservice.config;
 
 import lombok.Data;
 import org.springframework.boot.context.properties.ConfigurationProperties;
