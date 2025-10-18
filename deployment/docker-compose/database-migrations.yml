@@ -1,14 +1,14 @@
 version: '3.8'
+name: 'currency-alert'
 
 services:
-  # Database Migrations (runs first)
   database-migrations:
     build:
       context: ../../database-migrations
       dockerfile: Dockerfile
     container_name: database-migrations
     depends_on:
-      postgres:
+      currency-postgres:
         condition: service_healthy
     environment:
       DATABASE_URL: ${DATABASE_URL}
@@ -18,11 +18,8 @@ services:
       - currency-network
     restart: on-failure
 
-volumes:
-  postgres_data:
-    driver: local
-
 networks:
   currency-network:
+    name: currency-network
     external: true
 #    network created in infra.yml

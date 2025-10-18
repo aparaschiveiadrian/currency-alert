@@ -1,11 +1,11 @@
 version: '3.8'
-
-x-jwt-config: &jwt-config
+name: 'currency-alert'
+x-common-environment: &common-environment
+  # JWT Config
   JWT_SECRET_KEY: ${JWT_SECRET_KEY}
   JWT_EXPIRATION_TIME: ${JWT_EXPIRATION_TIME}
   JWT_REFRESH_EXPIRATION_TIME: ${JWT_REFRESH_EXPIRATION_TIME}
-
-x-database-config: &database-config
+  # Database Config
   DATABASE_URL: ${DATABASE_URL}
   DATABASE_USERNAME: ${DATABASE_USERNAME}
   DATABASE_PASSWORD: ${DATABASE_PASSWORD}
@@ -13,62 +13,62 @@ x-database-config: &database-config
 services:
   auth-service:
     build:
-      context: ../../auth-service
-      dockerfile: Dockerfile
+      context: ../..
+      dockerfile: ./auth-service/Dockerfile
     container_name: auth-service
     environment:
-      <<: *database-config
-      <<: *jwt-config
+      <<: *common-environment
       SERVER_PORT: ${AUTH_SERVICE_PORT}
     ports:
       - "${AUTH_SERVICE_PORT}:${AUTH_SERVICE_PORT}"
     networks:
       - currency-network
     restart: unless-stopped
-
-  alert-service:
-    build:
-      context: ../../alert-service
-      dockerfile: Dockerfile
-    container_name: alert-service
-    environment:
-      <<: *database-config
-      <<: *jwt-config
-      SERVER_PORT: ${ALERT_SERVICE_PORT}
-      REDIS_HOST: ${REDIS_HOST}
-      REDIS_PORT: ${REDIS_PORT}
-      REDIS_PASSWORD: ${REDIS_PASSWORD}
-      RABBITMQ_HOST: ${RABBITMQ_HOST}
-      RABBITMQ_PORT: ${RABBITMQ_PORT}
-      RABBITMQ_USERNAME: ${RABBITMQ_USERNAME}
-      RABBITMQ_PASSWORD: ${RABBITMQ_PASSWORD}
-    ports:
-      - "${ALERT_SERVICE_PORT}:${ALERT_SERVICE_PORT}"
-    networks:
-      - currency-network
-    restart: unless-stopped
-
-  rate-service:
-    build:
-      context: ../../rate-service
-      dockerfile: Dockerfile
-    container_name: rate-service
-    environment:
-      <<: *database-config
-      <<: *jwt-config
-      SERVER_PORT: ${RATE_SERVICE_PORT}
-      REDIS_HOST: ${REDIS_HOST}
-      REDIS_PORT: ${REDIS_PORT}
-      REDIS_PASSWORD: ${REDIS_PASSWORD}
-      CRYPTO_API_BASE_URL: ${CRYPTO_API_BASE_URL}
-      CRYPTO_API_KEY: ${CRYPTO_API_KEY}
-      CRYPTO_UPDATE_INTERVAL: ${CRYPTO_UPDATE_INTERVAL}
-    ports:
-      - "${RATE_SERVICE_PORT}:${RATE_SERVICE_PORT}"
-    networks:
-      - currency-network
-    restart: unless-stopped
+#
+#  alert-service:
+#    build:
+#      context: ../../alert-service
+#      dockerfile: Dockerfile
+#    container_name: alert-service
+#    environment:
+#      <<: *database-config
+#      <<: *jwt-config
+#      SERVER_PORT: ${ALERT_SERVICE_PORT}
+#      REDIS_HOST: ${REDIS_HOST}
+#      REDIS_PORT: ${REDIS_PORT}
+#      REDIS_PASSWORD: ${REDIS_PASSWORD}
+#      RABBITMQ_HOST: ${RABBITMQ_HOST}
+#      RABBITMQ_PORT: ${RABBITMQ_PORT}
+#      RABBITMQ_USERNAME: ${RABBITMQ_USERNAME}
+#      RABBITMQ_PASSWORD: ${RABBITMQ_PASSWORD}
+#    ports:
+#      - "${ALERT_SERVICE_PORT}:${ALERT_SERVICE_PORT}"
+#    networks:
+#      - currency-network
+#    restart: unless-stopped
+#
+#  rate-service:
+#    build:
+#      context: ../../rate-service
+#      dockerfile: Dockerfile
+#    container_name: rate-service
+#    environment:
+#      <<: *database-config
+#      <<: *jwt-config
+#      SERVER_PORT: ${RATE_SERVICE_PORT}
+#      REDIS_HOST: ${REDIS_HOST}
+#      REDIS_PORT: ${REDIS_PORT}
+#      REDIS_PASSWORD: ${REDIS_PASSWORD}
+#      CRYPTO_API_BASE_URL: ${CRYPTO_API_BASE_URL}
+#      CRYPTO_API_KEY: ${CRYPTO_API_KEY}
+#      CRYPTO_UPDATE_INTERVAL: ${CRYPTO_UPDATE_INTERVAL}
+#    ports:
+#      - "${RATE_SERVICE_PORT}:${RATE_SERVICE_PORT}"
+#    networks:
+#      - currency-network
+#    restart: unless-stopped
 
 networks:
   currency-network:
+    name: currency-network
     external: true
