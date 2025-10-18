@@ -1,0 +1,26 @@
+spring:
+  application:
+    name: rate-service
+  datasource:
+    url: ${DATABASE_URL}
+    username: ${DATABASE_USERNAME}
+    password: ${DATABASE_PASSWORD}
+    driver-class-name: org.postgresql.Driver
+  jpa:
+    show-sql: true
+    properties:
+      hibernate:
+        format_sql: true
+    database: POSTGRESQL
+    database-platform: org.hibernate.dialect.PostgreSQLDialect
+    hibernate:
+      ddl-auto: none
+server:
+  port: ${SERVER_PORT:8083}
+  shutdown: graceful
+
+crypto:
+  api:
+    base-url: ${CRYPTO_API_BASE_URL}
+    key: ${CRYPTO_API_KEY}
+  update-interval: ${CRYPTO_UPDATE_INTERVAL}
