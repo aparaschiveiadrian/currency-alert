@@ -16,6 +16,7 @@ public class RestClientConfig {
     return builder
             .baseUrl(apiProperties.getApiBaseUrl())
             .defaultHeader("x-cg-demo-api-key", apiProperties.getApiKey())
+            .defaultHeader("Accept", "application/json")
             .build();
   }
 }
