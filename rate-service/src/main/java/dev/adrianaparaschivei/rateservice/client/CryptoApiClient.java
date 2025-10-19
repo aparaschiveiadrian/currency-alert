@@ -1,6 +1,5 @@
-package dev.adrianaparaschivei.rateservice.service;
+package dev.adrianaparaschivei.rateservice.client;
 
-import dev.adrianaparaschivei.rateservice.config.ExternalApiConfigProperties;
 import dev.adrianaparaschivei.rateservice.model.dto.ExternalApiResponseDto;
 import dev.adrianaparaschivei.rateservice.model.dto.GetCryptoPriceInfoResponseDto;
 import lombok.RequiredArgsConstructor;
