@@ -12,10 +12,10 @@ public class RestClientConfig {
   private final ExternalApiConfigProperties apiProperties;
 
   @Bean
-  RestClient restClient(RestClient.Builder builder) {
+  public RestClient cryptoApiRestClient(RestClient.Builder builder) {
     return builder
             .baseUrl(apiProperties.getApiBaseUrl())
-            .defaultHeader("x-cg-demo-api-key", apiProperties.getApiKey())
+            .defaultHeader(apiProperties.getApiHeader(), apiProperties.getApiKey())
             .defaultHeader("Accept", "application/json")
             .build();
   }

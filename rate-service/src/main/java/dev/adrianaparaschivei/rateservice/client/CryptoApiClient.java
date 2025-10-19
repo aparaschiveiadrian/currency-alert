@@ -7,12 +7,10 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
 import org.springframework.web.client.RestClient;
 
+import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
 
-/**
- * API: GET /cryptocurrency/quotes/latest?symbol=BTC,ETH,SOL&convert=USD
- */
 @Component
 @RequiredArgsConstructor
 @Slf4j
@@ -48,9 +46,13 @@ public class CryptoApiClient {
       }
 
       List<GetCryptoPriceInfoResponseDto> prices = new ArrayList<>();
+
       response.getData().forEach((symbol, cryptoData) -> {
+        // some return null or zero prices for inactive/migrated cryptos
         if (cryptoData.getQuote() != null &&
-                cryptoData.getQuote().getUsd() != null) {
+                cryptoData.getQuote().getUsd() != null &&
+                cryptoData.getQuote().getUsd().getPrice() != null &&
+                cryptoData.getQuote().getUsd().getPrice().compareTo(BigDecimal.ZERO) > 0) {
 
           GetCryptoPriceInfoResponseDto priceInfo = new GetCryptoPriceInfoResponseDto(
                   cryptoData.getSymbol(),
@@ -62,8 +64,16 @@ public class CryptoApiClient {
         }
       });
 
-      log.info("Successfully fetched {} prices from CoinMarketCap", prices.size());
+      log.info("Successfully fetched {} valid prices from CoinMarketCap ({} total in response)",
+              prices.size(), response.getData().size());
+
+      int missing = response.getData().size() - prices.size();
+      if (missing > 0) {
+        log.warn("{} cryptocurrencies had NULL or invalid prices (inactive/migrated)", missing);
+      }
+
       return prices;
+
     } catch (Exception e) {
       log.error("Failed to fetch prices from CoinMarketCap API: {}", e.getMessage(), e);
       return List.of();

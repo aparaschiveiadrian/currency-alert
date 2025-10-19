@@ -22,5 +22,6 @@ server:
 crypto:
   api:
     base-url: ${CRYPTO_API_BASE_URL}
+    header: ${CRYPTO_API_HEADER}
     key: ${CRYPTO_API_KEY}
   update-interval: ${CRYPTO_UPDATE_INTERVAL}

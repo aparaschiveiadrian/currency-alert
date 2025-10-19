@@ -8,6 +8,7 @@ import org.springframework.boot.context.properties.ConfigurationProperties;
 @Data
 public class ExternalApiConfigProperties {
   private String apiBaseUrl;
+  private String apiHeader;
   private String apiKey;
-  private String updateInterval;
+  private int updateInterval;
 }
