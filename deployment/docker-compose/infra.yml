@@ -20,8 +20,27 @@ services:
       - currency-network
     restart: unless-stopped
 
+  redis:
+    image: redis:7-alpine
+    container_name: currency-redis
+    ports:
+      - "16379:6379"
+    healthcheck:
+      test: [ "CMD", "redis-cli", "ping" ]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    volumes:
+      - redis_data:/data
+    networks:
+      - currency-network
+    restart: unless-stopped
+    command: redis-server --appendonly yes #persist data to disk
+
 volumes:
   postgres_data:
+    driver: local
+  redis_data:
     driver: local
 
 networks:
