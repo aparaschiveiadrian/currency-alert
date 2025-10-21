@@ -1,5 +1,8 @@
 package dev.adrianaparaschivei.alertservice.config;
 
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.SerializationFeature;
+import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
 import dev.adrianaparaschivei.alertservice.service.CryptoPriceUpdateListener;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -17,12 +20,29 @@ public class RedisConfig {
   private static final String CRYPTO_PRICE_UPDATE_CHANNEL = "crypto:price:updates";
 
   @Bean
-  public RedisTemplate<String, Object> redisTemplate(RedisConnectionFactory connectionFactory) {
+  public ObjectMapper redisObjectMapper() {
+    ObjectMapper mapper = new ObjectMapper();
+
+    mapper.registerModule(new JavaTimeModule());
+
+    mapper.disable(SerializationFeature.WRITE_DATES_AS_TIMESTAMPS);
+    
+    return mapper;
+  }
+
+  @Bean
+  public RedisTemplate<String, Object> redisTemplate(
+          RedisConnectionFactory connectionFactory,
+          ObjectMapper redisObjectMapper) {
     RedisTemplate<String, Object> template = new RedisTemplate<>();
     template.setConnectionFactory(connectionFactory);
 
     template.setKeySerializer(new StringRedisSerializer());
-    template.setValueSerializer(new GenericJackson2JsonRedisSerializer());
+    
+    // Value serializer
+    GenericJackson2JsonRedisSerializer jsonSerializer = 
+            new GenericJackson2JsonRedisSerializer(redisObjectMapper);
+    template.setValueSerializer(jsonSerializer);
 
     template.afterPropertiesSet();
     return template;

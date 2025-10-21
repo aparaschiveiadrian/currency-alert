@@ -25,7 +25,7 @@ public class RateService {
   private final CryptoApiClient cryptoApiClient;
   private final EventPublisherService eventPublisherService;
 
-  @Scheduled(initialDelay = 60 * 1000, fixedDelay = 5 * 60 * 1000)
+  @Scheduled(initialDelay = 60 * 1000, fixedDelay = 1 * 60 * 1000)
   public void updateCryptoRates() {
     List<String> symbols = cryptoAssetRepository.findAllCodes();
 
