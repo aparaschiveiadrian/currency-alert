@@ -14,4 +14,5 @@ public interface AlertRepository extends JpaRepository<Alert, UUID> {
   List<Alert> findByUserId(UUID userId);
   List<Alert> findByUserIdAndActive(UUID userId, Boolean active);
   Page<Alert> findByUserId(UUID userId, Pageable pageable);
+  List<Alert> findByAssetCodeAndActive(String assetCode, Boolean active);
 }
