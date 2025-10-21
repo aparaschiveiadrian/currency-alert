@@ -1,5 +1,8 @@
 package dev.adrianaparaschivei.rateservice.config;
 
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.SerializationFeature;
+import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.data.redis.connection.RedisConnectionFactory;
@@ -10,19 +13,34 @@ import org.springframework.data.redis.serializer.StringRedisSerializer;
 @Configuration
 public class RedisConfig {
 
-  @Bean
-  public RedisTemplate<String, Object> redisTemplate(RedisConnectionFactory connectionFactory) {
-    RedisTemplate<String, Object> template = new RedisTemplate<>();
-    template.setConnectionFactory(connectionFactory);
+    @Bean
+    public ObjectMapper redisObjectMapper() {
+        ObjectMapper mapper = new ObjectMapper();
 
-    // key -> (String)
-    template.setKeySerializer(new StringRedisSerializer());
+        mapper.registerModule(new JavaTimeModule());
+        
+        mapper.disable(SerializationFeature.WRITE_DATES_AS_TIMESTAMPS);
+        
+        return mapper;
+    }
 
-    // vals -> (JSON)
-    template.setValueSerializer(new GenericJackson2JsonRedisSerializer());
+    @Bean
+    public RedisTemplate<String, Object> redisTemplate(
+            RedisConnectionFactory connectionFactory,
+            ObjectMapper redisObjectMapper) {
+        
+        RedisTemplate<String, Object> template = new RedisTemplate<>();
+        template.setConnectionFactory(connectionFactory);
 
-    template.afterPropertiesSet();
-    return template;
-  }
+        // Key serializer (String)
+        template.setKeySerializer(new StringRedisSerializer());
 
+        // Value serializer JSON
+        GenericJackson2JsonRedisSerializer jsonSerializer = 
+                new GenericJackson2JsonRedisSerializer(redisObjectMapper);
+        template.setValueSerializer(jsonSerializer);
+
+        template.afterPropertiesSet();
+        return template;
+    }
 }
