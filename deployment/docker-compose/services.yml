@@ -66,6 +66,23 @@ services:
       - currency-network
     restart: unless-stopped
 
+  api-gateway:
+    build:
+      context: ../../
+      dockerfile: ./api-gateway/Dockerfile
+    container_name: api-gateway
+    environment:
+      SERVER_PORT: 8090
+    ports:
+      - "8090:8090"
+    networks:
+      - currency-network
+    restart: unless-stopped
+    depends_on:
+      - auth-service
+      - alert-service
+      - rate-service
+
 networks:
   currency-network:
     name: currency-network
