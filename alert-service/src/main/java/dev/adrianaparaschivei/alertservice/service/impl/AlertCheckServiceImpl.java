@@ -103,7 +103,7 @@ public class AlertCheckServiceImpl implements AlertCheckService {
               .triggeredAt(alert.getTriggeredAt())
               .createdAt(alert.getCreatedAt())
               .build();
-
+      log.info("Publishing alert notification for alertId: {}, with userEmail: {}", alert.getId(), user.getEmail());
       alertNotificationService.publishAlertTriggered(message);
     } catch (Exception e) {
       log.error("Failed to publish alert notification for alertId: {}", alert.getId(), e);
