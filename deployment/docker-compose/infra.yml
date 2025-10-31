@@ -37,10 +37,32 @@ services:
     restart: unless-stopped
     command: redis-server --appendonly yes #persist data to disk
 
+  rabbitmq:
+    image: rabbitmq:3-management-alpine
+    container_name: currency-rabbitmq
+    ports:
+      - "15672:15672"  #UI
+      - "5672:5672"
+    environment:
+      RABBITMQ_DEFAULT_USER: ${RABBITMQ_USER:admin}
+      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_PASS:admin}
+    healthcheck:
+      test: [ "CMD", "rabbitmq-diagnostics", "ping" ]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    volumes:
+      - rabbitmq_data:/var/lib/rabbitmq
+    networks:
+      - currency-network
+    restart: unless-stopped
+
 volumes:
   postgres_data:
     driver: local
   redis_data:
+    driver: local
+  rabbitmq_data:
     driver: local
 
 networks:
