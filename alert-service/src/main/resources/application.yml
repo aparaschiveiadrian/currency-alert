@@ -25,6 +25,14 @@ spring:
           max-active: 8
           max-idle: 8
           min-idle: 0
+  rabbitmq:
+    host: ${RABBITMQ_HOST:localhost}
+    port: ${RABBITMQ_PORT:5672}
+    username: ${RABBITMQ_USER:admin}
+    password: ${RABBITMQ_PASS:admin}
+    connection-timeout: 2000ms
+    publisher-confirm-type: correlated  # Ack
+    publisher-returns: true             # returns if failed to route
 
 server:
   port: ${SERVER_PORT:8082}
