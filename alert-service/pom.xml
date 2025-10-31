@@ -50,7 +50,7 @@
             <artifactId>spring-boot-starter-test</artifactId>
             <scope>test</scope>
         </dependency>
-<!--jwt security shared lib-->
+        <!--jwt security shared lib-->
         <dependency>
             <groupId>dev.adrianaparaschivei</groupId>
             <artifactId>jwt-security-lib</artifactId>
@@ -96,6 +96,13 @@
             <artifactId>jackson-datatype-jsr310</artifactId>
         </dependency>
 
+        <!-- https://mvnrepository.com/artifact/org.springframework.boot/spring-boot-starter-amqp -->
+        <!-- contains RabbitTemplate & RabbitListener-->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-amqp</artifactId>
+            <version>3.5.7</version>
+        </dependency>
     </dependencies>
 
     <build>
