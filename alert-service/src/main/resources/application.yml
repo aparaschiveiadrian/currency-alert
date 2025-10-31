@@ -7,10 +7,10 @@ spring:
     password: ${DATABASE_PASSWORD}
     driver-class-name: org.postgresql.Driver
   jpa:
-    show-sql: true
+    show-sql: false
     properties:
       hibernate:
-        format_sql: true
+        format_sql: false
     database: POSTGRESQL
     database-platform: org.hibernate.dialect.PostgreSQLDialect
     hibernate:
@@ -25,6 +25,14 @@ spring:
           max-active: 8
           max-idle: 8
           min-idle: 0
+  rabbitmq:
+    host: ${RABBITMQ_HOST:localhost}
+    port: ${RABBITMQ_PORT:5672}
+    username: ${RABBITMQ_USER:admin}
+    password: ${RABBITMQ_PASS:admin}
+    connection-timeout: 2000ms
+    publisher-confirm-type: correlated  # Ack
+    publisher-returns: true             # returns if failed to route
 
 server:
   port: ${SERVER_PORT:8082}
@@ -34,3 +42,11 @@ jwt:
   secret-key: ${JWT_SECRET_KEY}
   expiration-time: ${JWT_EXPIRATION_TIME}
   refresh-expiration-time: ${JWT_REFRESH_EXPIRATION_TIME}
+
+rabbitmq:
+  exchange:
+    alert-triggered: alert.triggered.exchange
+  queue:
+    alert-triggered: alert.triggered.queue
+  routing-key:
+    alert-triggered: alert.triggered
