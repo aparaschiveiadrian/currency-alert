@@ -42,3 +42,11 @@ jwt:
   secret-key: ${JWT_SECRET_KEY}
   expiration-time: ${JWT_EXPIRATION_TIME}
   refresh-expiration-time: ${JWT_REFRESH_EXPIRATION_TIME}
+
+rabbitmq:
+  exchange:
+    alert-triggered: alert.triggered.exchange
+  queue:
+    alert-triggered: alert.triggered.queue
+  routing-key:
+    alert-triggered: alert.triggered
