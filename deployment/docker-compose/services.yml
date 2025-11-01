@@ -65,6 +65,28 @@ services:
       - currency-network
     restart: unless-stopped
 
+  notification-service:
+    build:
+      context: ../..
+      dockerfile: ./notification-service/Dockerfile
+    container_name: notification-service
+    environment:
+      SERVER_PORT: ${NOTIFICATION_SERVICE_PORT:-8084}
+      RABBITMQ_HOST: ${RABBITMQ_HOST:-currency-rabbitmq}
+      RABBITMQ_PORT: ${RABBITMQ_PORT:-5672}
+      RABBITMQ_USER: ${RABBITMQ_USER:-admin}
+      RABBITMQ_PASS: ${RABBITMQ_PASS:-admin}
+      MAIL_HOST: ${MAIL_HOST:-smtp.gmail.com}
+      MAIL_PORT: ${MAIL_PORT:-587}
+      MAIL_USERNAME: ${MAIL_USERNAME}
+      MAIL_PASSWORD: ${MAIL_PASSWORD}
+      MAIL_FROM: ${MAIL_FROM:-noreply@currency-alert.com}
+    ports:
+      - "${NOTIFICATION_SERVICE_PORT:-8084}:8084"
+    networks:
+      - currency-network
+    restart: unless-stopped
+
   api-gateway:
     build:
       context: ../../

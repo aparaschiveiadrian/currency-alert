@@ -1,0 +1,43 @@
+spring:
+  application:
+    name: notification-service
+
+  mail:
+    host: ${MAIL_HOST}
+    port: ${MAIL_PORT}
+    username: ${MAIL_USERNAME}
+    password: ${MAIL_PASSWORD}
+    properties:
+      mail:
+        smtp:
+          auth: true
+          starttls:
+            enable: true
+
+  rabbitmq:
+    host: ${RABBITMQ_HOST:localhost}
+    port: ${RABBITMQ_PORT:5672}
+    username: ${RABBITMQ_USER:admin}
+    password: ${RABBITMQ_PASS:admin}
+    listener:
+      simple:
+        acknowledge-mode: manual
+        prefetch: 10
+        retry:
+          enabled: true
+          initial-interval: 1000
+          max-attempts: 3
+          multiplier: 2
+
+server:
+  port: ${SERVER_PORT:8084}
+  shutdown: graceful
+
+rabbitmq:
+  queue:
+    alert-triggered: alert.triggered.queue
+
+mail:
+  from: ${MAIL_USERNAME}
+  subject:
+    alert-triggered: "Crypto Alert Triggered!"
