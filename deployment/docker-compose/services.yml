@@ -86,8 +86,6 @@ services:
     networks:
       - currency-network
     restart: unless-stopped
-    depends_on:
-      - currency-rabbitmq
 
   api-gateway:
     build:

@@ -37,4 +37,7 @@ rabbitmq:
   queue:
     alert-triggered: alert.triggered.queue
 
-
+mail:
+  from: ${MAIL_USERNAME}
+  subject:
+    alert-triggered: "Crypto Alert Triggered!"
