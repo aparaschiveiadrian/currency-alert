@@ -23,30 +23,28 @@ public class AlertTriggeredListener {
           @Payload AlertTriggeredMessage message,
           Channel channel,
           @Header(AmqpHeaders.DELIVERY_TAG) long deliveryTag) {
-    
+
+    log.info("Received alert triggered message: alertId={}, userEmail={}",
+            message.getAlertId(), message.getUserEmail());
+
     try {
-      log.info("Received alert triggered message for alertId: {}, userEmail: {}", 
-              message.getAlertId(), message.getUserEmail());
-      
-      // Trimite email-ul
       emailNotificationService.sendAlertNotification(message);
-      
-      // Acknowledge mesajul (confirmă că a fost procesat cu succes)
-      channel.basicAck(deliveryTag, false);
-      
-      log.info("Successfully processed alert notification for alertId: {}", message.getAlertId());
-      
+
     } catch (Exception e) {
-      log.error("Failed to process alert notification for alertId: {}", 
-              message.getAlertId(), e);
-      
-      // Negative acknowledgment cu requeue
-      // Mesajul va fi pus înapoi în queue pentru retry
-      try {
-        channel.basicNack(deliveryTag, false, true);
-      } catch (Exception nackException) {
-        log.error("Failed to NACK message", nackException);
-      }
+      log.error("Unexpected error processing notification for alertId={}: {}",
+              message.getAlertId(), e.getMessage(), e);
+    } finally {
+      safeAck(channel, deliveryTag, message);
+    }
+  }
+
+  private void safeAck(Channel channel, long deliveryTag, AlertTriggeredMessage message) {
+    try {
+      channel.basicAck(deliveryTag, false);
+      log.debug("Message ACK'd for alertId={}", message.getAlertId());
+    } catch (Exception e) {
+      log.error("Failed to ACK message for alertId={}: {}",
+              message.getAlertId(), e.getMessage());
     }
   }
 }

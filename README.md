@@ -1,49 +1,67 @@
-# Cryptocurrency Price Alert System
+# 💰 Currency Alert Platform
 
-A microservices-based real-time cryptocurrency price alert system built with Spring Boot and event-driven architecture. The system monitors cryptocurrency prices and notifies users when their configured price thresholds are met.
+> A resilient, microservices-based system for real-time cryptocurrency price monitoring and automated alerts.
 
+![Java](https://img.shields.io/badge/Java-21-orange.svg)
+![Spring Boot](https://img.shields.io/badge/Spring%20Boot-3.x-green.svg)
+![Docker](https://img.shields.io/badge/Docker-Compose-blue.svg)
+![Architecture](https://img.shields.io/badge/Architecture-Microservices-purple.svg)
+
+## 📖 Overview
+
+**Currency Alert** is a distributed platform designed to help traders and crypto enthusiasts track market movements without gluing their eyes to charts. Users can define custom price targets for various cryptocurrencies and receive instant email notifications when those targets are hit.
+
+The system is built using a **modern Microservices Architecture**, ensuring scalability, fault tolerance, and separation of concerns. It leverages **Redis Pub/Sub** for low-latency internal communication, **RabbitMQ** for reliable message delivery, and **Resilience4j** for robust failure handling.
+
+### Architecture Diagram
 ![Architecture Diagram](https://i.imgur.com/ApXgubS.png)
+![Architecture Improvements](https://imgur.com/mGbNc1z.png)
+
+---
+
+## 🏗️ Architecture
+
+The system consists of 5 core microservices orchestrated via Docker Compose:
+
+| Service | Description | Port | Tech Highlights |
+| :--- | :--- | :--- | :--- |
+| **API Gateway** | Entry point for all external requests. Handles routing and filtering. | `:8090` | Spring Cloud Gateway MVC |
+| **Auth Service** | Manages user registration, login, and JWT token issuance. | `:8081` | Spring Security, JWT, BCrypt |
+| **Rate Service** | Periodically fetches real-time crypto prices, persists them, and broadcasts updates via Redis. | `:8083` | Scheduler, PostgreSQL, **Redis Pub/Sub** |
+| **Alert Service** | Consumes real-time price stream from Redis and checks user active alerts. Triggers notifications via RabbitMQ. | `:8082` | **Redis Listener**, RabbitMQ Producer |
+| **Notification Service** | Handles email delivery with resilience patterns (Circuit Breaker). | `:8084` | RabbitMQ Consumer, JavaMail, Resilience4j |
+
+### High-Level Flow
+1. **Rate Service** updates prices at configurable intervals (e.g., every 5 mins) and saves them to PostgreSQL.
+2. It simultaneously broadcasts a **CryptoPriceUpdatedEvent** via **Redis Pub/Sub** (Low Latency).
+3. **Alert Service** subscribes to Redis channel, receives the update instantly, and checks active user alerts in memory/DB.
+4. If a target is met, an **AlertTriggeredEvent** is published to **RabbitMQ** (Reliable Messaging).
+5. **Notification Service** consumes the event and attempts to send an email via SMTP.
+6. If SMTP fails, the **Circuit Breaker** initiates a fallback mechanism (saving to DB + exponential backoff retry).
+
 ![EmailSent](https://imgur.com/Jrw3knk.png)
-## Core Features
 
-- **Real-time Price Monitoring**: Continuous monitoring of cryptocurrency prices from external APIs
-- **Event-Driven Architecture**: Redis Pub/Sub for instant service communication
-- **Price Alerts**: User-configured thresholds with automatic notifications via RabbitMQ and email
-- **JWT Authentication**: Secure authentication and authorization
-- **Scalable Microservices**: Independently deployable and scalable services
+---
 
-## Services & Infrastructure
+## 🛠️ Technology Stack
 
-**Services:**
-- **Auth Service** (8081): User authentication and JWT management
-- **Alert Service** (8082): Alert management and threshold evaluation
-- **Rate Service** (8083): Cryptocurrency price fetching and updates
-- **Notification Service** (8084): Email notifications via RabbitMQ consumer
+- **Core:** Java 21, Spring Boot 3.5.x
+- **Data:** PostgreSQL 16 (Relational DB)
+- **Messaging (Internal):** Redis Pub/Sub (Fast, ephemeral updates)
+- **Messaging (Async):** RabbitMQ (Reliable, event-driven communication)
+- **Security:** Spring Security 6, JWT (Stateless Authentication)
+- **Resilience:** Resilience4j (Circuit Breaker, Retry)
+- **Infrastructure:** Docker, Docker Compose
+- **Migrations:** Flyway
+- **Build Tool:** Maven
 
-**Infrastructure:**
-- **PostgreSQL**: Persistent data storage
-- **Redis**: Pub/Sub messaging for real-time events
-- **RabbitMQ**: Message broker for asynchronous notifications
+---
 
-## Optimizations & Design Decisions
+## 🚀 Getting Started
 
-**Event-Driven Architecture:**
-- Redis Pub/Sub eliminates polling overhead & tight coupling - Alert-service is instantly notified when prices update
-- Loose coupling allows services to evolve independently
-
-**Scalability:**
-- Horizontal scaling ready - multiple Alert-service instances can subscribe to the same Redis channel
-- Docker containerization ensures consistent deployment across environments
-
-**Future Improvements:**
-- Upgrade from Redis Pub/Sub to Redis Streams or Apache Kafka for guaranteed message delivery
-- Circuit Breaker pattern for external API resilience
-
-## Prerequisites
-
-- Docker & Docker Compose
-- Java 21 (for local development)
-- Maven 3.9+ (for local development)
+### Prerequisites
+- **Docker Desktop** installed and running.
+- **Java 21 JDK** (optional, for local development).
 
 ## Setup
 
@@ -96,81 +114,99 @@ MAIL_PASSWORD=your-app-password
 
 **Note:** Obtain your API key from [CoinMarketCap API](https://coinmarketcap.com/api/). For Gmail, use an [App Password](https://support.google.com/accounts/answer/185833).
 
-### 2. Start Infrastructure
+### 2. Installation & Running
 
+1. **Clone the repository**
+   ```bash
+   git clone https://github.com/Start-a-Project-Uva/currency-alert.git
+   cd currency-alert
+   ```
+
+2. **Start the Platform**
+   We use a unified Docker Compose command to initialize infrastructure, run migrations, and start services in the correct order:
+
+   ```bash
+   cd deployment/docker-compose
+   docker-compose -f infra.yml -f database-migrations.yml -f services.yml up -d --build
+   ```
+
+   _Note: The first run may take a few minutes to download images and build JARs._
+
+### Stopping the Platform
+To stop all services and remove containers (preserving data):
 ```bash
-cd deployment/docker-compose
-docker compose -f infra.yml up -d
+docker-compose -f infra.yml -f database-migrations.yml -f services.yml down
 ```
 
-### 3. Run Database Migrations
-
+To stop and **reset all data** (clean slate):
 ```bash
-cd deployment/docker-compose
-docker compose -f database-migrations.yml up
+docker-compose -f infra.yml -f database-migrations.yml -f services.yml down -v
 ```
 
-### 4. Build and Start Services
+---
+
+## 🔌 API Documentation
+All external requests must be routed through the **API Gateway** running on port `8090`. The Gateway handles routing, load balancing, and simple rewrites.
+
+**Base URL:** `http://localhost:8090`
+
+A complete Postman Collection is available in the repository for testing all endpoints.  
+📂 **Location:** `./api-collection/Currency_Alert_Platform.postman_collection.json`
+
+### 🛡️ Authentication (Auth Service)
+_Routes all requests starting with `/register` and `/login` to Auth Service._
+
+| Method | Endpoint | Description | Auth Required |
+| :--- | :--- | :--- | :--- |
+| `POST` | `/register` | Register a new user account. | ❌ No |
+| `POST` | `/login` | Authenticate and receive a JWT Bearer Token. | ❌ No |
+
+### 🔔 Alerts (Alert Service)
+_Routes all requests starting with `/alerts` to Alert Service._  
+**Note:** All endpoints require a valid JWT token in the `Authorization` header: `Bearer <token>`.
+
+| Method | Endpoint | Description | Payload Example |
+| :--- | :--- | :--- | :--- |
+| `POST` | `/alerts` | Create a new price alert. | `{"assetId": "d290f1ee-...", "targetRate": 65000, "direction": "ABOVE"}` |
+| `GET` | `/alerts` | List all my active alerts. | - |
+| `PATCH` | `/alerts/{id}` | Update an existing alert. | `{"targetRate": 66000, "direction": "ABOVE"}` |
+| `DELETE` | `/alerts/{id}` | Delete a specific alert. | - |
+
+### 📈 Service Health & Monitoring
+_Direct access to microservices metrics (if exposed via Gateway or locally)._
+
+| Service | Local URL | Gateway URL | Description |
+| :--- | :--- | :--- | :--- |
+| **Notification Health** | `:8084` | - | Check Circuit Breaker status & pending emails queue. |
+
+---
+
+## 🛡️ Resilience & Engineering Decisions
+
+### Circuit Breaker Implementation
+The **Notification Service** implements the Circuit Breaker pattern to handle SMTP server failures gracefully.
+- **Problem:** If the Email Server goes down, standard retries would flood the queue and consume memory.
+- **Solution:** 
+    - The Circuit Breaker detects failures and "opens" the circuit.
+    - Failed notifications are diverted to a `pending_notifications` database table (Fallback).
+    - The message is ACK-ed from RabbitMQ to prevent queue blocking.
+    - A **Scheduled Retry Job** with exponential backoff attempts to resend pending emails once the circuit closes.
+
+---
+
+## 📂 Project Structure
 
 ```bash
-cd deployment/docker-compose
-docker compose -f services.yml build
-docker compose -f services.yml up -d
+currency-alert/
+├── api-gateway/            # Entry point & routing
+├── auth-service/           # User identity management
+├── alert-service/          # Business logic for alerts
+├── rate-service/           # Price fetching & persistence
+├── notification-service/   # Email delivery system
+├── database-migrations/    # Centralized Flyway migrations
+├── deployment/             # Docker Compose configurations
+│   └── docker-compose/
+│       ├── infra.yml       # DB, Redis, RabbitMQ
+│       └── services.yml    # Java microservices
+└── api-collection/         # Postman collection for testing
 ```
-
-## API Documentation
-
-### 1. Register a user:
-```bash
-curl -X POST http://localhost:8081/api/auth/register \
-  -H "Content-Type: application/json" \
-  -d '{"email":"test@example.com","password":"password123"}'
-```
-
-### 2. Login to get JWT token:
-```bash
-curl -X POST http://localhost:8081/api/auth/login \
-  -H "Content-Type: application/json" \
-  -d '{"email":"test@example.com","password":"password123"}'
-```
-
-### 3. Create a price alert:
-```bash
-curl -X POST http://localhost:8082/api/alerts \
-  -H "Content-Type: application/json" \
-  -H "Authorization: Bearer YOUR_JWT_TOKEN" \
-  -d '{
-    "assetId":"BTC_ASSET_UUID",
-    "targetRate":45000.00,
-    "direction":"ABOVE"
-  }'
-```
-
-### 4. Get all alerts:
-```bash
-curl -X GET http://localhost:8082/api/alerts \
-  -H "Authorization: Bearer YOUR_JWT_TOKEN"
-```
-
-### 5. Update an alert:
-```bash
-curl -X PATCH http://localhost:8082/api/alerts/{alertId} \
-  -H "Content-Type: application/json" \
-  -H "Authorization: Bearer YOUR_JWT_TOKEN" \
-  -d '{"targetRate":50000.00}'
-```
-
-### 6. Delete an alert:
-```bash
-curl -X DELETE http://localhost:8082/api/alerts/{alertId} \
-  -H "Authorization: Bearer YOUR_JWT_TOKEN"
-```
-
-## Technology Stack
-
-- **Backend**: Spring Boot 3.5.6, Java 21
-- **Database**: PostgreSQL 16
-- **Messaging**: Redis 7 (Pub/Sub), RabbitMQ
-- **Authentication**: JWT
-- **Containerization**: Docker & Docker Compose
-- **Build Tool**: Maven 3.9
