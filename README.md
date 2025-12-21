@@ -16,6 +16,7 @@ The system is built using a **modern Microservices Architecture**, ensuring scal
 ### Architecture Diagram
 ![Architecture Diagram](https://i.imgur.com/ApXgubS.png)
 ![Architecture Improvements](https://imgur.com/mGbNc1z.png)
+
 ---
 
 ## 🏗️ Architecture
@@ -179,7 +180,6 @@ _Direct access to microservices metrics (if exposed via Gateway or locally)._
 | **Notification Health** | `:8084` | - | Check Circuit Breaker status & pending emails queue. |
 
 ---
-
 
 ## 🛡️ Resilience & Engineering Decisions
 
