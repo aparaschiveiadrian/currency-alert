@@ -28,10 +28,8 @@ public class AlertTriggeredListener {
       log.info("Received alert triggered message for alertId: {}, userEmail: {}", 
               message.getAlertId(), message.getUserEmail());
       
-      // Trimite email-ul
       emailNotificationService.sendAlertNotification(message);
       
-      // Acknowledge mesajul (confirmă că a fost procesat cu succes)
       channel.basicAck(deliveryTag, false);
       
       log.info("Successfully processed alert notification for alertId: {}", message.getAlertId());
@@ -40,8 +38,7 @@ public class AlertTriggeredListener {
       log.error("Failed to process alert notification for alertId: {}", 
               message.getAlertId(), e);
       
-      // Negative acknowledgment cu requeue
-      // Mesajul va fi pus înapoi în queue pentru retry
+      // retry
       try {
         channel.basicNack(deliveryTag, false, true);
       } catch (Exception nackException) {
