@@ -12,10 +12,13 @@
 **Currency Alert** is a distributed platform designed to help traders and crypto enthusiasts track market movements without gluing their eyes to charts. Users can define custom price targets for various cryptocurrencies and receive instant email notifications when those targets are hit.
 
 The system is built using a **modern Microservices Architecture**, ensuring scalability, fault tolerance, and separation of concerns. It leverages **Redis Pub/Sub** for low-latency internal communication, **RabbitMQ** for reliable message delivery, and **Resilience4j** for robust failure handling.
-
+![Showcase-alert](https://imgur.com/CWS8rQ7.png)
+![Showcase-market-home](https://imgur.com/qc9tMXr.png)
+![Showcase-market-asset](https://imgur.com/JgJbmXj.png)
 ### Architecture Diagram
 ![Architecture Diagram](https://i.imgur.com/ApXgubS.png)
 ![Architecture Improvements](https://imgur.com/mGbNc1z.png)
+
 
 ---
 
