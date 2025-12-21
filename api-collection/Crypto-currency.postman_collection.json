@@ -7,139 +7,218 @@
 	},
 	"item": [
 		{
-			"name": "register",
-			"request": {
-				"method": "POST",
-				"header": [],
-				"body": {
-					"mode": "raw",
-					"raw": "{\r\n    \"username\": \"testuser\",\r\n    \"email\": \"testuser@gmail.com\",\r\n    \"password\": \"password1234\"\r\n}",
-					"options": {
-						"raw": {
-							"language": "json"
-						}
-					}
+			"name": "Auth",
+			"item": [
+				{
+					"name": "register",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\r\n    \"username\": \"testuser\",\r\n    \"email\": \"testuser@gmail.com\",\r\n    \"password\": \"password1234\"\r\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": "http://localhost:8090/register"
+					},
+					"response": []
 				},
-				"url": "http://localhost:8090/register"
-			},
-			"response": []
+				{
+					"name": "login",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\r\n    \"email\": \"testuser@gmail.com\",\r\n    \"password\": \"password1234\"\r\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": "http://localhost:8090/login"
+					},
+					"response": []
+				}
+			]
 		},
 		{
-			"name": "login",
-			"request": {
-				"method": "POST",
-				"header": [],
-				"body": {
-					"mode": "raw",
-					"raw": "{\r\n    \"email\": \"testuser@gmail.com\",\r\n    \"password\": \"password1234\"\r\n}",
-					"options": {
-						"raw": {
-							"language": "json"
-						}
-					}
+			"name": "Alerts",
+			"item": [
+				{
+					"name": "set alert",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": {
+								"token": "YOUR_JWT_TOKEN_HERE"
+							}
+						},
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\r\n    \"assetId\":\"bebdd5dd-ce62-41dc-84a2-0958cf8ee9b2\",\r\n    \"targetRate\":45000.00,\r\n    \"direction\":\"ABOVE\"\r\n  }",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": "http://localhost:8090/alerts"
+					},
+					"response": []
 				},
-				"url": "http://localhost:8090/login"
-			},
-			"response": []
+				{
+					"name": "edit alert",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": {
+								"token": "YOUR_JWT_TOKEN_HERE"
+							}
+						},
+						"method": "PATCH",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\r\n    \"targetRate\": 50000.00,\r\n    \"direction\" : \"ABOVE\"\r\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": "http://localhost:8090/alerts/4a0560b2-40a0-4c9c-86a9-e5f8d5a2dd26"
+					},
+					"response": []
+				},
+				{
+					"name": "delete alert",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": {
+								"token": "YOUR_JWT_TOKEN_HERE"
+							}
+						},
+						"method": "DELETE",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": "http://localhost:8090/alerts/4a0560b2-40a0-4c9c-86a9-e5f8d5a2dd26"
+					},
+					"response": []
+				},
+				{
+					"name": "get alerts",
+					"protocolProfileBehavior": {
+						"disableBodyPruning": true
+					},
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": {
+								"token": "YOUR_JWT_TOKEN_HERE"
+							}
+						},
+						"method": "GET",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": "http://localhost:8090/alerts"
+					},
+					"response": []
+				}
+			]
 		},
 		{
-			"name": "set alert",
-			"request": {
-				"auth": {
-					"type": "bearer",
-					"bearer": {
-						"token": "eyJhbGciOiJIUzM4NCJ9.eyJzdWIiOiJ0ZXN0dXNlckBnbWFpbC5jb20iLCJpYXQiOjE3NjYzMzQ1NTYsImV4cCI6MTc2NjQyMDk1Nn0.JAznEz9-OjyegyWcLDnWj9E_E703PvEGUK02xnPe8deC4oIA4iopKukOFrkiXrbm"
-					}
-				},
-				"method": "POST",
-				"header": [],
-				"body": {
-					"mode": "raw",
-					"raw": "{\r\n    \"assetId\":\"bebdd5dd-ce62-41dc-84a2-0958cf8ee9b2\",\r\n    \"targetRate\":45000.00,\r\n    \"direction\":\"ABOVE\"\r\n  }",
-					"options": {
-						"raw": {
-							"language": "json"
+			"name": "Market Data",
+			"item": [
+				{
+					"name": "get assets (paginated)",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "http://localhost:8090/assets?page=0&size=10",
+							"protocol": "http",
+							"host": [
+								"localhost"
+							],
+							"port": "8090",
+							"path": [
+								"assets"
+							],
+							"query": [
+								{
+									"key": "page",
+									"value": "0"
+								},
+								{
+									"key": "size",
+									"value": "10"
+								}
+							]
 						}
-					}
+					},
+					"response": []
 				},
-				"url": "http://localhost:8090/alerts"
-			},
-			"response": []
-		},
-		{
-			"name": "edit alert",
-			"request": {
-				"auth": {
-					"type": "bearer",
-					"bearer": {
-						"token": "eyJhbGciOiJIUzM4NCJ9.eyJzdWIiOiJ0ZXN0dXNlckBnbWFpbC5jb20iLCJpYXQiOjE3NjYzMzQ3ODcsImV4cCI6MTc2NjQyMTE4N30.JzQyR7_KzGUaXWqa_5PJ9MOI1skNS6MqtedpKwZSHjJHFfjuXwG3-XsGwh9ZwhOk"
-					}
+				{
+					"name": "get asset details",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": "http://localhost:8090/assets/BTC"
+					},
+					"response": []
 				},
-				"method": "PATCH",
-				"header": [],
-				"body": {
-					"mode": "raw",
-					"raw": "{\r\n    \"targetRate\": 50000.00,\r\n    \"direction\" : \"ABOVE\"\r\n}",
-					"options": {
-						"raw": {
-							"language": "json"
+				{
+					"name": "search assets",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "http://localhost:8090/assets/search?query=bit",
+							"protocol": "http",
+							"host": [
+								"localhost"
+							],
+							"port": "8090",
+							"path": [
+								"assets",
+								"search"
+							],
+							"query": [
+								{
+									"key": "query",
+									"value": "bit"
+								}
+							]
 						}
-					}
-				},
-				"url": "http://localhost:8090/alerts/4a0560b2-40a0-4c9c-86a9-e5f8d5a2dd26"
-			},
-			"response": []
-		},
-		{
-			"name": "delete alert",
-			"request": {
-				"auth": {
-					"type": "bearer",
-					"bearer": {
-						"token": "eyJhbGciOiJIUzM4NCJ9.eyJzdWIiOiJ0ZXN0dXNlckBnbWFpbC5jb20iLCJpYXQiOjE3NjYzMzQ3ODcsImV4cCI6MTc2NjQyMTE4N30.JzQyR7_KzGUaXWqa_5PJ9MOI1skNS6MqtedpKwZSHjJHFfjuXwG3-XsGwh9ZwhOk"
-					}
-				},
-				"method": "DELETE",
-				"header": [],
-				"body": {
-					"mode": "raw",
-					"raw": "",
-					"options": {
-						"raw": {
-							"language": "json"
-						}
-					}
-				},
-				"url": "http://localhost:8090/alerts/4a0560b2-40a0-4c9c-86a9-e5f8d5a2dd26"
-			},
-			"response": []
-		},
-		{
-			"name": "get alerts",
-			"protocolProfileBehavior": {
-				"disableBodyPruning": true
-			},
-			"request": {
-				"auth": {
-					"type": "bearer",
-					"bearer": {
-						"token": "eyJhbGciOiJIUzM4NCJ9.eyJzdWIiOiJ0ZXN0dXNlckBnbWFpbC5jb20iLCJpYXQiOjE3NjYzMzQ1NTYsImV4cCI6MTc2NjQyMDk1Nn0.JAznEz9-OjyegyWcLDnWj9E_E703PvEGUK02xnPe8deC4oIA4iopKukOFrkiXrbm"
-					}
-				},
-				"method": "GET",
-				"header": [],
-				"body": {
-					"mode": "raw",
-					"raw": "",
-					"options": {
-						"raw": {
-							"language": "json"
-						}
-					}
-				},
-				"url": "http://localhost:8090/alerts"
-			},
-			"response": []
+					},
+					"response": []
+				}
+			]
 		}
 	]
 }

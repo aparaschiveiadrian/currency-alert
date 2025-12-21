@@ -172,6 +172,15 @@ _Routes all requests starting with `/alerts` to Alert Service._
 | `PATCH` | `/alerts/{id}` | Update an existing alert. | `{"targetRate": 66000, "direction": "ABOVE"}` |
 | `DELETE` | `/alerts/{id}` | Delete a specific alert. | - |
 
+### 📊 Market Data (Rate Service)
+_Routes all requests starting with `/assets` to Rate Service (Public Data)._
+
+| Method | Endpoint | Description | Query Params |
+| :--- | :--- | :--- | :--- |
+| `GET` | `/assets` | Get paginated list of available assets. | `?page=0&size=10` |
+| `GET` | `/assets/{symbol}` | Get details for a specific asset (e.g., BTC). | - |
+| `GET` | `/assets/search` | Search assets by name or code. | `?query=bitcoin` |
+
 ### 📈 Service Health & Monitoring
 _Direct access to microservices metrics (if exposed via Gateway or locally)._
 
