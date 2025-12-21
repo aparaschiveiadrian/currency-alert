@@ -71,6 +71,7 @@ services:
       dockerfile: ./notification-service/Dockerfile
     container_name: notification-service
     environment:
+      <<: *common-environment
       SERVER_PORT: ${NOTIFICATION_SERVICE_PORT:-8084}
       RABBITMQ_HOST: ${RABBITMQ_HOST:-currency-rabbitmq}
       RABBITMQ_PORT: ${RABBITMQ_PORT:-5672}

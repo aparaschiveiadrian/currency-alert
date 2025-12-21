@@ -23,27 +23,28 @@ public class AlertTriggeredListener {
           @Payload AlertTriggeredMessage message,
           Channel channel,
           @Header(AmqpHeaders.DELIVERY_TAG) long deliveryTag) {
-    
+
+    log.info("Received alert triggered message: alertId={}, userEmail={}",
+            message.getAlertId(), message.getUserEmail());
+
     try {
-      log.info("Received alert triggered message for alertId: {}, userEmail: {}", 
-              message.getAlertId(), message.getUserEmail());
-      
       emailNotificationService.sendAlertNotification(message);
-      
-      channel.basicAck(deliveryTag, false);
-      
-      log.info("Successfully processed alert notification for alertId: {}", message.getAlertId());
-      
+
     } catch (Exception e) {
-      log.error("Failed to process alert notification for alertId: {}", 
-              message.getAlertId(), e);
-      
-      // retry
-      try {
-        channel.basicNack(deliveryTag, false, true);
-      } catch (Exception nackException) {
-        log.error("Failed to NACK message", nackException);
-      }
+      log.error("Unexpected error processing notification for alertId={}: {}",
+              message.getAlertId(), e.getMessage(), e);
+    } finally {
+      safeAck(channel, deliveryTag, message);
+    }
+  }
+
+  private void safeAck(Channel channel, long deliveryTag, AlertTriggeredMessage message) {
+    try {
+      channel.basicAck(deliveryTag, false);
+      log.debug("Message ACK'd for alertId={}", message.getAlertId());
+    } catch (Exception e) {
+      log.error("Failed to ACK message for alertId={}: {}",
+              message.getAlertId(), e.getMessage());
     }
   }
 }

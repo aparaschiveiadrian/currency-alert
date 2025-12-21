@@ -1,0 +1,145 @@
+{
+	"info": {
+		"_postman_id": "1fd9f95a-a3b2-4440-8015-1a9e7b5d7fa5",
+		"name": "Crypto-currency",
+		"schema": "https://schema.getpostman.com/json/collection/v2.0.0/collection.json",
+		"_exporter_id": "43150039"
+	},
+	"item": [
+		{
+			"name": "register",
+			"request": {
+				"method": "POST",
+				"header": [],
+				"body": {
+					"mode": "raw",
+					"raw": "{\r\n    \"username\": \"testuser\",\r\n    \"email\": \"testuser@gmail.com\",\r\n    \"password\": \"password1234\"\r\n}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": "http://localhost:8090/register"
+			},
+			"response": []
+		},
+		{
+			"name": "login",
+			"request": {
+				"method": "POST",
+				"header": [],
+				"body": {
+					"mode": "raw",
+					"raw": "{\r\n    \"email\": \"testuser@gmail.com\",\r\n    \"password\": \"password1234\"\r\n}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": "http://localhost:8090/login"
+			},
+			"response": []
+		},
+		{
+			"name": "set alert",
+			"request": {
+				"auth": {
+					"type": "bearer",
+					"bearer": {
+						"token": "eyJhbGciOiJIUzM4NCJ9.eyJzdWIiOiJ0ZXN0dXNlckBnbWFpbC5jb20iLCJpYXQiOjE3NjYzMzQ1NTYsImV4cCI6MTc2NjQyMDk1Nn0.JAznEz9-OjyegyWcLDnWj9E_E703PvEGUK02xnPe8deC4oIA4iopKukOFrkiXrbm"
+					}
+				},
+				"method": "POST",
+				"header": [],
+				"body": {
+					"mode": "raw",
+					"raw": "{\r\n    \"assetId\":\"bebdd5dd-ce62-41dc-84a2-0958cf8ee9b2\",\r\n    \"targetRate\":45000.00,\r\n    \"direction\":\"ABOVE\"\r\n  }",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": "http://localhost:8090/alerts"
+			},
+			"response": []
+		},
+		{
+			"name": "edit alert",
+			"request": {
+				"auth": {
+					"type": "bearer",
+					"bearer": {
+						"token": "eyJhbGciOiJIUzM4NCJ9.eyJzdWIiOiJ0ZXN0dXNlckBnbWFpbC5jb20iLCJpYXQiOjE3NjYzMzQ3ODcsImV4cCI6MTc2NjQyMTE4N30.JzQyR7_KzGUaXWqa_5PJ9MOI1skNS6MqtedpKwZSHjJHFfjuXwG3-XsGwh9ZwhOk"
+					}
+				},
+				"method": "PATCH",
+				"header": [],
+				"body": {
+					"mode": "raw",
+					"raw": "{\r\n    \"targetRate\": 50000.00,\r\n    \"direction\" : \"ABOVE\"\r\n}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": "http://localhost:8090/alerts/4a0560b2-40a0-4c9c-86a9-e5f8d5a2dd26"
+			},
+			"response": []
+		},
+		{
+			"name": "delete alert",
+			"request": {
+				"auth": {
+					"type": "bearer",
+					"bearer": {
+						"token": "eyJhbGciOiJIUzM4NCJ9.eyJzdWIiOiJ0ZXN0dXNlckBnbWFpbC5jb20iLCJpYXQiOjE3NjYzMzQ3ODcsImV4cCI6MTc2NjQyMTE4N30.JzQyR7_KzGUaXWqa_5PJ9MOI1skNS6MqtedpKwZSHjJHFfjuXwG3-XsGwh9ZwhOk"
+					}
+				},
+				"method": "DELETE",
+				"header": [],
+				"body": {
+					"mode": "raw",
+					"raw": "",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": "http://localhost:8090/alerts/4a0560b2-40a0-4c9c-86a9-e5f8d5a2dd26"
+			},
+			"response": []
+		},
+		{
+			"name": "get alerts",
+			"protocolProfileBehavior": {
+				"disableBodyPruning": true
+			},
+			"request": {
+				"auth": {
+					"type": "bearer",
+					"bearer": {
+						"token": "eyJhbGciOiJIUzM4NCJ9.eyJzdWIiOiJ0ZXN0dXNlckBnbWFpbC5jb20iLCJpYXQiOjE3NjYzMzQ1NTYsImV4cCI6MTc2NjQyMDk1Nn0.JAznEz9-OjyegyWcLDnWj9E_E703PvEGUK02xnPe8deC4oIA4iopKukOFrkiXrbm"
+					}
+				},
+				"method": "GET",
+				"header": [],
+				"body": {
+					"mode": "raw",
+					"raw": "",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": "http://localhost:8090/alerts"
+			},
+			"response": []
+		}
+	]
+}

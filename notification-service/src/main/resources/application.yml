@@ -1,6 +1,21 @@
 spring:
   application:
     name: notification-service
+  datasource:
+    url: ${DATABASE_URL:jdbc:postgresql://localhost:5432/currency_alert}
+    username: ${DATABASE_USER:postgres}
+    password: ${DATABASE_PASSWORD:postgres}
+    driver-class-name: org.postgresql.Driver
+
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    show-sql: false
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.PostgreSQLDialect
+        format_sql: true
+
 
   mail:
     host: ${MAIL_HOST}
@@ -41,3 +56,37 @@ mail:
   from: ${MAIL_USERNAME}
   subject:
     alert-triggered: "Crypto Alert Triggered!"
+
+resilience4j:
+  circuitbreaker:
+    configs:
+      default:
+        failureRateThreshold: 50
+
+        slowCallRateThreshold: 80
+        slowCallDurationThreshold: 10s
+#        email notifications come in burst, TIME_BASED window is not suitable, it may have too few calls in the window
+        slidingWindowType: COUNT_BASED
+        slidingWindowSize: 10
+        minimumNumberOfCalls: 5
+
+        waitDurationInOpenState: 60s
+
+        permittedNumberOfCallsInHalfOpenState: 3
+
+        recordExceptions:
+          - org.springframework.mail.MailException
+          - org.springframework.mail.MailSendException
+          - java.net.ConnectException
+          - java.net.SocketTimeoutException
+          - jakarta.mail.MessagingException
+
+        ignoreExceptions:
+          - java.lang.IllegalArgumentException
+
+        automaticTransitionFromOpenToHalfOpenEnabled: true
+
+    instances:
+      emailService:
+        baseConfig: default
+        waitDurationInOpenState: 120s  # SMTP recovery
