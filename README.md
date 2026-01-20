@@ -242,57 +242,7 @@ currency-alert/
 │       ├── infra.yml       # DB, Redis, RabbitMQ
 │       └── services.yml    # Java microservices
 ├── api-collection/         # Postman collection for testing
-├── load_test.py            # Performance & load testing script
-└── docs/                   # Interview preparation materials
-    ├── INTERVIEW_PREP_BLOOMBERG.md          # Complete prep guide
-    ├── INTERVIEW_QA_PRACTICE.md             # Q&A practice scenarios
-    ├── LOAD_TESTING_GUIDE.md                # Testing instructions
-    ├── ARCHITECTURE_FLOW_DIAGRAMS.md        # Visual flow diagrams
-    ├── TECHNICAL_DECISIONS_TRADEOFFS.md     # Decision justifications
-    └── INTERVIEW_QUICK_REFERENCE.md         # Day-of cheat sheet
 ```
 
 ---
 
-## 🎯 Interview Preparation & Testing
-
-This project includes comprehensive documentation for technical interviews:
-
-### 📚 Documentation
-- **[Interview Prep Guide](./INTERVIEW_PREP_BLOOMBERG.md)** - Complete system flow analysis, STAR stories, and quantified metrics
-- **[Q&A Practice](./INTERVIEW_QA_PRACTICE.md)** - Common interview questions with 60-90 second responses
-- **[Load Testing Guide](./LOAD_TESTING_GUIDE.md)** - Performance validation and failure scenario testing
-- **[Architecture Diagrams](./ARCHITECTURE_FLOW_DIAGRAMS.md)** - Visual flow charts for explaining system design
-- **[Technical Decisions](./TECHNICAL_DECISIONS_TRADEOFFS.md)** - Redis vs Kafka, RabbitMQ patterns, Circuit Breaker rationale
-- **[Quick Reference](./INTERVIEW_QUICK_REFERENCE.md)** - Day-of-interview cheat sheet with key metrics
-
-### 🧪 Load Testing
-
-Run performance and resilience tests:
-
-```bash
-# Install dependencies
-pip install requests
-
-# Run automated tests
-python load_test.py
-
-# Expected metrics:
-# - Alert Creation p95: <200ms
-# - Price Update Latency: <5ms
-# - Email Send Time: <2s
-# - Throughput: 15+ alerts/sec
-```
-
-**Failure Scenario Testing:**
-See [LOAD_TESTING_GUIDE.md](./LOAD_TESTING_GUIDE.md) for:
-- Circuit Breaker validation (SMTP failure)
-- Database failover testing
-- RabbitMQ queue backlog scenarios
-- Concurrent user simulation
-
-### 📊 Key Metrics
-- **Zero Message Loss:** Tested with 50 alerts during 15-minute SMTP outage
-- **Sub-5ms Latency:** Redis Pub/Sub price propagation
-- **96% Success Rate:** 50 concurrent alert creations
-- **<10min Recovery:** Exponential backoff retry after service restoration
