@@ -90,3 +90,12 @@ resilience4j:
       emailService:
         baseConfig: default
         waitDurationInOpenState: 120s  # SMTP recovery
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,prometheus
+  prometheus:
+    metrics:
+      export:
+        enabled: true

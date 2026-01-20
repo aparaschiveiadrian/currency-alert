@@ -25,7 +25,9 @@ public class SecurityConfiguration {
     http
             .csrf(AbstractHttpConfigurer::disable)
             .authorizeHttpRequests(auth -> auth
-                    .requestMatchers("api/v1/alerts/**").authenticated()  // All requests require JWT
+                    //just for testing purposes, in staging should be removed or protected
+                    .requestMatchers("/actuator/prometheus", "/actuator/health").permitAll()
+                    .requestMatchers("/api/v1/alerts/**").authenticated()  // All requests require JWT
             )
             .sessionManagement(session -> session
                     .sessionCreationPolicy(SessionCreationPolicy.STATELESS)
