@@ -35,3 +35,13 @@ crypto:
     header: ${CRYPTO_API_HEADER}
     key: ${CRYPTO_API_KEY}
   update-interval: ${CRYPTO_UPDATE_INTERVAL}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,prometheus
+  prometheus:
+    metrics:
+      export:
+        enabled: true

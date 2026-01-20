@@ -50,3 +50,12 @@ rabbitmq:
     alert-triggered: alert.triggered.queue
   routing-key:
     alert-triggered: alert.triggered
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,prometheus
+  prometheus:
+    metrics:
+      export:
+        enabled: true

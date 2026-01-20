@@ -33,7 +33,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
     protected void doFilterInternal(
             @NonNull HttpServletRequest request,
             @NonNull HttpServletResponse response,
-            @NonNull FilterChain filterChain
+        @NonNull FilterChain filterChain
     ) throws ServletException, IOException {
         
         final String authHeader = request.getHeader("Authorization");

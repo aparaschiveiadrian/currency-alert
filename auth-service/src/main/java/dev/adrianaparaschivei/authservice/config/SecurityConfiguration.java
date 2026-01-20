@@ -24,6 +24,8 @@ public class SecurityConfiguration {
     httpSecurity
             .csrf(csrf -> csrf.disable())
             .authorizeHttpRequests(auth -> auth
+                    //just for testing purposes, in staging should be removed or protected
+                    .requestMatchers("/actuator/prometheus", "/actuator/health").permitAll()
                     .requestMatchers("/api/v1/auth/**").permitAll()
                     .anyRequest().authenticated()
             )
